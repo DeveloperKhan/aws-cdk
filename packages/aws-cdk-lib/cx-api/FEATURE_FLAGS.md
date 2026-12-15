@@ -121,6 +121,7 @@ Flags come in three types:
 | [@aws-cdk/aws-ecs:removeEmptyLoadBalancers](#aws-cdkaws-ecsremoveemptyloadbalancers) | Render an empty `LoadBalancers` array on an ECS service that has no target groups | 2.269.0 | fix |
 | [@aws-cdk/aws-cloudfront:defaultViewerProtocolPolicyRedirectToHttps](#aws-cdkaws-cloudfrontdefaultviewerprotocolpolicyredirecttohttps) | Default Distribution cache behaviors to redirect HTTP viewer requests to HTTPS | 2.273.0 | new default |
 | [@aws-cdk/aws-apigateway:logGroupDestinationArnWithoutWildcard](#aws-cdkaws-apigatewayloggroupdestinationarnwithoutwildcard) | Render the API Gateway access log destination ARN without the trailing `:*` | 2.274.0 | fix |
+| [@aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds](#aws-cdkaws-cloudformationusestacksetlegacycompatibleids) | When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names | V2NEXT | new default |
 
 <!-- END table -->
 
@@ -2637,6 +2638,35 @@ When disabled, the destination ARN keeps using the log group `Arn` attribute.
 | 2.274.0 | `false` | `true` |
 
 **Compatibility with old behavior:** Disable this flag to keep using the log group `Arn` attribute as the destination ARN.
+
+
+### @aws-cdk/aws-cloudformation:useStackSetLegacyCompatibleIds
+
+*When enabled, a StackSet gets the legacy cdklabs/cdk-stacksets compatible IDs and names*
+
+Flag type: New default behavior
+
+When this feature flag is enabled, a `StackSet` of `aws-cdk-lib/aws-cloudformation` gets the same
+logical IDs and default `StackSetName` as a StackSet with the same ID in the same scope that was defined
+with the `StackSet` construct of the legacy `cdklabs/cdk-stacksets`:
+
+- the `AWS::CloudFormation::StackSet` resource gets the logical ID of a resource at `<id>/Resource`,
+- the admin role that a self managed StackSet creates, and its default policy, get the logical IDs of
+  `AdminRole` and `AdminRole/DefaultPolicy` in the scope of the StackSet,
+- the default `StackSetName` is generated from the name of the stack that contains the StackSet and
+  the construct path of the StackSet, instead of from the name of the StackSet's own stack.
+
+CloudFormation replaces a StackSet whose logical ID or name changes, which deletes its stack instances.
+Enable this flag in an app that moves StackSets from `cdk-stacksets` to `aws-cdk`, so that
+CloudFormation updates them instead.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `false` |
+
+**Compatibility with old behavior:** Disable the feature flag to use the logical IDs and default names of StackSet in aws-cdk, i.e. for StackSets that were not defined with cdk-stacksets.
 
 
 <!-- END details -->
